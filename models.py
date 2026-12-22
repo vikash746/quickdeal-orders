@@ -35,6 +35,21 @@ class StandardDiscount(DiscountPolicy):
         return round(gross * (1 - self.percent / 100.0), 2)
 
 
+class BulkOrderDiscount(StandardDiscount):
+    """Applies standard discount plus an extra discount when total quantity >= min_qty."""
+
+    def __init__(self, percent: float = 0.0, min_qty: int = 20, extra: float = 2.0) -> None:
+        super().__init__(percent)
+        self.min_qty = min_qty
+        self.extra = float(extra)
+
+    def net_amount(self, gross: float, total_qty: int = 0) -> float:
+        effective = self.percent + (self.extra if total_qty >= self.min_qty else 0.0)
+        if effective > 30:
+            effective = 30.0
+        return round(gross * (1 - effective / 100.0), 2)
+
+
 class Product:
     """Represents a catalog product with encapsulated stock management."""
 
