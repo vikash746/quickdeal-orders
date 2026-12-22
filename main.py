@@ -240,11 +240,12 @@ class QuickDealCLI:
 
 
 def main() -> None:
-    db_path = Path("quickdeal.db")
-    is_new = not db_path.exists()
+    base_dir = Path(__file__).resolve().parent
+    db_path = base_dir / "quickdeal.db"
+    needs_init = (not db_path.exists()) or (db_path.stat().st_size == 0)
     repo = SqliteOrderRepository(db_path=str(db_path))
-    if is_new:
-        repo.init_db("schema.sql", "seed.sql")
+    if needs_init:
+        repo.init_db(base_dir / "schema.sql", base_dir / "seed.sql")
     service = QuickDealService(repo)
     try:
         QuickDealCLI(service).run()
